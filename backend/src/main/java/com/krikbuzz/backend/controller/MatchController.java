@@ -108,7 +108,11 @@ public class MatchController {
             MatchDoc m = find(id);
             int current = m.getLegalBalls() / 6;
             boolean inningsOver = m.getWickets() >= 10 || m.getLegalBalls() >= 120;
-            boolean thisInnings = body.innings() == m.getInnings() && !inningsOver && body.over() >= current;
+            // Only the next not-yet-started over is open for predictions.
+            // At an over boundary the next over index is current; mid-over it is current + 1.
+            int nextUnstartedOver = current + (m.getLegalBalls() % 6 == 0 ? 0 : 1);
+            boolean thisInnings = body.innings() == m.getInnings() && !inningsOver
+                && body.over() == nextUnstartedOver;
             boolean nextOpening = body.innings() == m.getInnings() + 1 && body.over() == 0;
             if (!(thisInnings || nextOpening)
                     || balls.existsByMatchIdAndInningsAndOverNum(id, body.innings(), body.over())) {

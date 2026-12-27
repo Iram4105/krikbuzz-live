@@ -71,3 +71,16 @@ test('ask refuses what the data cannot answer', async () => {
   const { data } = await call(`${M}/ask`, { question: 'How many sixes has Kohli hit in his career?' });
   assert.match(data.answer, /can't answer/);
 });
+
+test('concurrent predictions create exactly one pick per fan and over', async () => {
+  const fan = await newFan();
+  const [match] = (await call(`${BASE}/api/matches`)).data.filter((m) => m.id === 'demo');
+  // A future innings opening is a valid prediction window and avoids racing
+  // the continuously advancing demo over during this concurrency test.
+  const body = { innings: match.innings + 1, over: 0, bucket: '11+' };
+  const results = await Promise.all(
+    Array.from({ length: 20 }, () => call(`${M}/predictions`, body, fan.token))
+  );
+  assert.equal(results.filter((r) => r.status === 200).length, 1);
+  assert.equal(results.filter((r) => r.status === 409).length, 19);
+});

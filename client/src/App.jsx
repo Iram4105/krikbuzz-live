@@ -115,7 +115,7 @@ function Predict({ last, leaderboard, session, send }) {
   const ended = last && (last.totalWickets >= 10 || last.totalLegal >= 120);
   const nextInnings = !last || ended || current >= 19;
   const innings = last ? last.innings + (nextInnings ? 1 : 0) : 1;
-  const over = nextInnings ? 0 : current + 1;
+  const over = nextInnings ? 0 : current + (last.totalLegal % 6 === 0 ? 0 : 1);
 
   async function predict(bucket) {
     try {
