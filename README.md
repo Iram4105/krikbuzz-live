@@ -24,6 +24,30 @@ The backend uses persistent match data and WebSocket updates, with Redis support
 | Product quality (M7) | Responsive client, loading/empty states and cached last score | Implemented; offline cache is not a full PWA |
 | Redis coordination (G1) | Redis-backed match coordination and messaging | Implemented; two-instance production behaviour still needs independent verification |
 
+## Submission checklist and evaluator quick start
+
+- Repository visibility: public.
+- Repository creation date: 22 December 2026 (verify this satisfies the event unlock timestamp in the official brief).
+- Environment template: [` .env.example`](.env.example) (copy to your local environment; never put real values in Git).
+- Test login accounts: seeded from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and `FAN_EMAIL` / `FAN_PASSWORD`; use the evaluator credentials supplied privately by the project owner. No real passwords are published here.
+- Evaluator should open the live URL in an incognito/private window and verify signup/login, live match feed, prediction, chat and Ask Match.
+
+### Exact API contract (keep paths and method names unchanged)
+
+- `GET /api/health`
+- `POST /api/auth/signup`
+- `POST /api/auth/login`
+- `GET /api/matches`
+- `GET /api/matches/{id}/balls?since={seq}`
+- `POST /api/matches/{id}/simulate`
+- `POST /api/matches/{id}/predictions`
+- `GET /api/matches/{id}/leaderboard`
+- `GET /api/matches/{id}/chat`
+- `POST /api/matches/{id}/chat`
+- `POST /api/matches/{id}/ask`
+
+The WebSocket route and event/message names are defined in `WebSocketConfig`, `MatchSocketHandler` and `MatchHubService`; retain the exact existing route and payload contract when modifying realtime functionality. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Production deployment
 
 The application is deployed at:
@@ -80,7 +104,7 @@ set "FAN_PASSWORD=replace-with-a-local-fan-password"
 set "LLM_API_KEY="
 ```
 
-Configure `MONGODB_URI`, `REDIS_URL`, and the selected LLM provider/model variables if your environment requires them. Do not commit real passwords, tokens, API keys or production connection strings.
+Configure the variables documented in [`.env.example`](.env.example), including `MONGODB_URI`, `REDIS_URL`, and the selected LLM provider/model variables if your environment requires them. Do not commit real passwords, tokens, API keys or production connection strings.
 
 Spring does not automatically load a plain `.env` file; export variables in the shell or configure them in your deployment platform.
 
