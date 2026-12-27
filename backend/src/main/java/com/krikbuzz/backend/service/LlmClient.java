@@ -34,6 +34,7 @@ public class LlmClient {
         };
         this.model = !model.isBlank() ? model
             : provider.equals("groq") || provider.equals("openrouter") ? "openai/gpt-oss-20b" : "gemini-3.1-flash-lite";
+        LoggerFactory.getLogger(getClass()).info("LLM enabled={} provider={} model={}", !key.isBlank(), provider, this.model);
     }
 
     public boolean enabled() { return !key.isBlank(); }
@@ -48,7 +49,7 @@ public class LlmClient {
             body.put("messages", List.of(
                 Map.of("role", "system", "content", system), Map.of("role", "user", "content", user)));
             var request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(4))
+                .timeout(Duration.ofSeconds(8))
                 .header("Authorization", "Bearer " + key)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
@@ -59,11 +60,13 @@ public class LlmClient {
                 return Optional.empty();
             }
             String text = mapper.readTree(response.body()).at("/choices/0/message/content").asText("").trim();
+            LoggerFactory.getLogger(getClass()).info("LLM reply: {}", text);
             return text.isEmpty() ? Optional.empty() : Optional.of(text);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Optional.empty();
         } catch (Exception e) {
+            LoggerFactory.getLogger(getClass()).warn("LLM call failed: {}", e.getClass().getSimpleName());
             return Optional.empty();
         }
     }
