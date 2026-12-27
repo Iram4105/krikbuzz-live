@@ -5,5 +5,14 @@ spring:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/krikbuzz}
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
+      url: ${REDIS_URL:redis://localhost:6379}
+app:
+  jwt-secret: ${JWT_SECRET:dev-only-change-me-krikbuzz-secret}
+  admin-email: ${ADMIN_EMAIL:}
+  admin-password: ${ADMIN_PASSWORD:}
+  fan-email: ${FAN_EMAIL:}
+  fan-password: ${FAN_PASSWORD:}
+llm:
+  provider: ${LLM_PROVIDER:gemini}
+  api-key: ${LLM_API_KEY:}
+  model: ${LLM_MODEL:}

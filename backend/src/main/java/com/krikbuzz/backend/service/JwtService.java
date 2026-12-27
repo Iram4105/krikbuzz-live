@@ -16,7 +16,7 @@ public class JwtService {
     private final String secret;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public JwtService(@Value("${JWT_SECRET:dev-only-change-me-krikbuzz-secret}") String secret) {
+    public JwtService(@Value("${app.jwt-secret}") String secret) {
         this.secret = secret;
     }
 

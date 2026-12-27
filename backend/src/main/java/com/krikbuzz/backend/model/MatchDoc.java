@@ -17,6 +17,13 @@ public class MatchDoc {
     private long lastSeq;
     private String status;
 
+    private int strikerNo = 1;
+    private int nonStrikerNo = 2;
+
+    public int getStrikerNo() { return strikerNo; }
+    public void setStrikerNo(int n) { strikerNo = n; }
+    public int getNonStrikerNo() { return nonStrikerNo; }
+    public void setNonStrikerNo(int n) { nonStrikerNo = n; }
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public String getTitle() { return title; }

@@ -1,11 +1,11 @@
 package com.krikbuzz.backend.model;
 
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.CompoundIndex;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.time.Instant;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "balls")
-@CompoundIndex(name = "match_seq_idx", def = "{'matchId': 1, 'seq': 1}", unique = true)
 public class BallDoc {
     @Id private String id;
     private String matchId;
@@ -22,6 +22,16 @@ public class BallDoc {
     private String eventLabel;
     private String commentary;
 
+    private int totalRuns;
+    private int totalWickets;
+    private int totalLegal;
+    @JsonIgnore private Instant expireAt; // set for demo balls only (TTL index)
+
+    public int getTotalRuns() { return totalRuns; }
+    public int getTotalWickets() { return totalWickets; }
+    public int getTotalLegal() { return totalLegal; }
+    public void setTotals(int runs, int wickets, int legal) { totalRuns = runs; totalWickets = wickets; totalLegal = legal; }
+    public void setExpireAt(Instant expireAt) { this.expireAt = expireAt; }
     public String getId() { return id; }
     public String getMatchId() { return matchId; }
     public void setMatchId(String matchId) { this.matchId = matchId; }

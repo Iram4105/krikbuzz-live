@@ -1,62 +1,63 @@
 package com.krikbuzz.backend.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
+import com.krikbuzz.backend.ws.ClientConnection;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArraySet;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.socket.TextMessage;
-import org.springframework.web.socket.WebSocketSession;
 
+/** Publishes every frame through Redis so all backend instances deliver it (G1). */
 @Service
 public class MatchHubService {
-    private final ObjectMapper mapper = new ObjectMapper();
-    private final Map<String, Set<WebSocketSession>> rooms = new ConcurrentHashMap<>();
-    private final Map<String, java.util.List<String>> pendingBuffers = new ConcurrentHashMap<>();
-    private final Set<String> replayingSessions = new CopyOnWriteArraySet<>();
+    public static final String CHANNEL = "krikbuzz:frames";
+    private final Map<String, Set<ClientConnection>> rooms = new ConcurrentHashMap<>();
+    private final StringRedisTemplate redis;
+    private final ObjectMapper mapper;
 
-    public void join(String matchId, WebSocketSession session) {
-        rooms.computeIfAbsent(matchId, k -> new CopyOnWriteArraySet<>()).add(session);
-        replayingSessions.add(session.getId());
+    public MatchHubService(StringRedisTemplate redis, ObjectMapper mapper) {
+        this.redis = redis;
+        this.mapper = mapper;
     }
 
-    public void leave(String matchId, WebSocketSession session) {
-        Set<WebSocketSession> set = rooms.get(matchId);
-        if (set != null) set.remove(session);
-        replayingSessions.remove(session.getId());
-        pendingBuffers.remove(session.getId());
+    public void join(String matchId, ClientConnection c) {
+        rooms.computeIfAbsent(matchId, k -> ConcurrentHashMap.newKeySet()).add(c);
     }
 
-    public void sendDirect(WebSocketSession session, Map<String, Object> payload) {
-        if (!session.isOpen()) return;
+    public void leave(String matchId, ClientConnection c) {
+        Set<ClientConnection> set = rooms.get(matchId);
+        if (set != null) set.remove(c);
+    }
+
+    public boolean hasViewers(String matchId) {
+        return !rooms.getOrDefault(matchId, Set.of()).isEmpty();
+    }
+
+    public void publish(String matchId, Map<String, Object> frame) {
         try {
-            session.sendMessage(new TextMessage(mapper.writeValueAsString(payload)));
-        } catch (IOException ignored) {}
-    }
-
-    public void finishReplayAndFlush(WebSocketSession session) {
-        replayingSessions.remove(session.getId());
-        java.util.List<String> queued = pendingBuffers.remove(session.getId());
-        if (queued == null) return;
-        for (String json : queued) {
-            if (session.isOpen()) {
-                try { session.sendMessage(new TextMessage(json)); } catch (IOException ignored) {}
+            String payload = mapper.writeValueAsString(frame);
+            try {
+                redis.convertAndSend(CHANNEL, matchId + "\n" + payload);
+            } catch (RuntimeException e) {
+                LoggerFactory.getLogger(getClass()).warn("Redis publish failed, delivering locally", e);
+                deliver(matchId, payload);
             }
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
         }
     }
 
-    public void broadcastLocal(String matchId, String rawJson) {
-        Set<WebSocketSession> set = rooms.get(matchId);
-        if (set == null) return;
-        for (WebSocketSession session : set) {
-            if (!session.isOpen()) continue;
-            if (replayingSessions.contains(session.getId())) {
-                pendingBuffers.computeIfAbsent(session.getId(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(rawJson);
-                continue;
-            }
-            try { session.sendMessage(new TextMessage(rawJson)); } catch (IOException ignored) {}
+    public void onRedisMessage(String message) {
+        int cut = message.indexOf('\n');
+        if (cut > 0) deliver(message.substring(0, cut), message.substring(cut + 1));
+    }
+
+    private void deliver(String matchId, String json) {
+        for (ClientConnection c : rooms.getOrDefault(matchId, Set.of())) {
+            try { c.live(json); } catch (RuntimeException e) { leave(matchId, c); }
         }
     }
 }
