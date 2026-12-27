@@ -25,6 +25,8 @@ public class PredictionService {
     }
 
     public static int points(String bucket, int runs) {
+        if (!BUCKETS.contains(bucket)) throw new IllegalArgumentException("Unknown prediction bucket");
+        if (runs < 0) throw new IllegalArgumentException("Runs cannot be negative");
         int actual = runs <= 5 ? 0 : runs <= 10 ? 1 : 2;
         int diff = Math.abs(BUCKETS.indexOf(bucket) - actual);
         return diff == 0 ? 10 : diff == 1 ? 3 : 0;
