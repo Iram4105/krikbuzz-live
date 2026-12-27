@@ -6,3 +6,5 @@ target/
 node_modules/
 dist/
 !.env.example
+
+setup.bat
