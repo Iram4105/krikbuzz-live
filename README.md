@@ -28,7 +28,7 @@ The backend uses persistent match data and WebSocket updates, with Redis support
 
 - Repository visibility: public.
 - Repository creation date: 22 December 2026 (verify this satisfies the event unlock timestamp in the official brief).
-- Environment template: [` .env.example`](.env.example) (copy to your local environment; never put real values in Git).
+- Environment template: [`.env.example`](.env.example) (copy to your local environment; never put real values in Git).
 - Test login accounts: seeded from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and `FAN_EMAIL` / `FAN_PASSWORD`; use the evaluator credentials supplied privately by the project owner. No real passwords are published here.
 - Evaluator should open the live URL in an incognito/private window and verify signup/login, live match feed, prediction, chat and Ask Match.
 
