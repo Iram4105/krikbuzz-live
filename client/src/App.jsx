@@ -36,22 +36,22 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
+      <header className="topbar">
         <h1>Krikbuzz Live</h1>
         {session
-          ? <button className="link" onClick={() => save(null)}>Sign out {session.user.name}</button>
-          : <span>Watching as guest</span>}
+          ? <div className="account"><span className="account-dot" /> {session.user.name}<button className="link" onClick={() => save(null)}>Sign out</button></div>
+          : <span className="guest-pill">● Watching as guest</span>}
       </header>
 
       <Scoreboard ball={last} status={feed.status} />
 
-      <nav aria-label="Match sections">
+      <nav className="tabs" aria-label="Match sections">
         {TABS.map((t) => (
           <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{t}</button>
         ))}
       </nav>
 
-      <main>
+      <main className="content">
         {tab === 'Live' && <Live balls={feed.balls} session={session} send={send} />}
         {tab === 'Predict' && (session
           ? <Predict last={last} leaderboard={feed.leaderboard} session={session} send={send} />
@@ -68,15 +68,15 @@ export default function App() {
 
 function Scoreboard({ ball, status }) {
   if (!ball) {
-    return <section className="board"><p>{status === 'live' ? 'Waiting for the first ball.' : 'Connecting to the match…'}</p></section>;
+    return <section className="board"><p className="board-kicker">● MATCH CENTRE</p><p>{status === 'live' ? 'Waiting for the first ball.' : 'Connecting to the match…'}</p></section>;
   }
   const indiaBats = ball.innings % 2 === 1;
   const rate = ball.totalLegal ? ((ball.totalRuns * 6) / ball.totalLegal).toFixed(2) : '0.00';
   return (
-    <section className="board" aria-label="Scoreboard">
-      <p>{indiaBats ? 'India XI' : 'Australia XI'} batting, innings {ball.innings}</p>
+    <section className="board" aria-label="Scoreboard"><p className="board-kicker">● MATCH CENTRE <span className="match-chip">DEMO MATCH</span></p>
+      <p className="innings-label">{indiaBats ? '🇮🇳 INDIA XI' : '🇦🇺 AUSTRALIA XI'} · INNINGS {ball.innings}</p>
       <p className="score" aria-live="polite" aria-atomic="true">{ball.totalRuns}/{ball.totalWickets}</p>
-      <p>{overs(ball.totalLegal)} overs, run rate {rate}</p>
+      <p className="score-meta"><span>OVERS <b>{overs(ball.totalLegal)}</b></span><span>RUN RATE <b>{rate}</b></span></p>
       <p role="status" className={`status ${status}`}>
         {status === 'live' ? 'Live' : status === 'offline' ? 'Offline, showing the last saved score' : 'Reconnecting…'}
       </p>
@@ -95,13 +95,14 @@ function Live({ balls, session, send }) {
         </button>
       )}
       {error && <p role="alert" className="error">{error}</p>}
+      <div className="section-head"><div><span className="eyebrow">BALL BY BALL</span><h2>Match timeline</h2></div><span className="count-pill">{balls.length} recent events</span></div>
       <ul className="balls">
         {[...balls].reverse().map((b) => (
-          <li key={b.seq}>
+          <li key={b.seq} className="ball-row">
             <span className={`bead e${b.eventLabel}`} aria-label={`Result ${b.eventLabel}`}>
               {b.eventLabel === 'DOT' ? '•' : b.eventLabel}
             </span>
-            <span><b>{b.overNum}.{b.ballInOver}</b> {b.commentary}</span>
+            <span className="ball-copy"><b>{b.overNum}.{b.ballInOver}</b> {b.commentary}</span>
           </li>
         ))}
       </ul>
@@ -129,13 +130,14 @@ function Predict({ last, leaderboard, session, send }) {
   return (
     <>
       {session.user.role === 'fan' ? (
-        <fieldset>
+        <div className="section-head"><div><span className="eyebrow">YOUR CALL</span><h2>Predict the over</h2></div><span className="count-pill">Earn up to 10 pts</span></div>
+        <fieldset className="prediction-options">
           <legend>Runs in over {over + 1}, innings {innings}</legend>
           {['0-5', '6-10', '11+'].map((b) => <button key={b} onClick={() => predict(b)}>{b}</button>)}
         </fieldset>
       ) : <p className="empty">Sign in with a fan account to predict.</p>}
       <p role="status">{note}</p>
-      <h2>Leaderboard</h2>
+      <div className="section-head leaderboard-head"><div><span className="eyebrow">TOP FANS</span><h2>Leaderboard</h2></div><span className="count-pill">Live rankings</span></div>
       {leaderboard.length ? (
         <table>
           <thead><tr><th>Fan</th><th>Picks</th><th>Points</th></tr></thead>
@@ -168,6 +170,7 @@ function Chat({ messages, session, send }) {
 
   return (
     <>
+      <div className="section-head"><div><span className="eyebrow">FAN ZONE</span><h2>Live chat</h2></div></div>
       <ul className="chat" aria-live="polite">
         {messages.map((m) => <li key={m.id}><b>{m.name}</b> {m.text}</li>)}
       </ul>
@@ -233,8 +236,8 @@ function SignIn({ onDone }) {
   }
 
   return (
-    <form onSubmit={submit}>
-      <h2>{signup ? 'Create a fan account' : 'Sign in to join in'}</h2>
+    <form className="auth-card" onSubmit={submit}>
+      <span className="eyebrow">JOIN THE CROWD</span><h2>{signup ? 'Create a fan account' : 'Sign in to join in'}</h2>
       {signup && <label>Name<input name="name" required maxLength={40} autoComplete="name" /></label>}
       <label>Email<input name="email" type="email" required autoComplete="email" /></label>
       <label>Password<input name="password" type="password" required minLength={6} maxLength={72}
