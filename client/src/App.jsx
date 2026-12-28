@@ -130,11 +130,13 @@ function Predict({ last, leaderboard, session, send }) {
   return (
     <>
       {session.user.role === 'fan' ? (
-        <div className="section-head"><div><span className="eyebrow">YOUR CALL</span><h2>Predict the over</h2></div><span className="count-pill">Earn up to 10 pts</span></div>
-        <fieldset className="prediction-options">
-          <legend>Runs in over {over + 1}, innings {innings}</legend>
-          {['0-5', '6-10', '11+'].map((b) => <button key={b} onClick={() => predict(b)}>{b}</button>)}
-        </fieldset>
+        <>
+          <div className="section-head"><div><span className="eyebrow">YOUR CALL</span><h2>Predict the over</h2></div><span className="count-pill">Earn up to 10 pts</span></div>
+          <fieldset className="prediction-options">
+            <legend>Runs in over {over + 1}, innings {innings}</legend>
+            {['0-5', '6-10', '11+'].map((b) => <button key={b} onClick={() => predict(b)}>{b}</button>)}
+          </fieldset>
+        </>
       ) : <p className="empty">Sign in with a fan account to predict.</p>}
       <p role="status">{note}</p>
       <div className="section-head leaderboard-head"><div><span className="eyebrow">TOP FANS</span><h2>Leaderboard</h2></div><span className="count-pill">Live rankings</span></div>
