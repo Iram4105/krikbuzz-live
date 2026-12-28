@@ -1,4 +1,18 @@
+<div align="center">
+
+<img src="assets/krikbuzz-banner.svg" alt="Krikbuzz Live — Every ball. Every moment." width="100%" />
+
 # Krikbuzz Live
+
+### A real-time cricket match centre
+
+[![Live demo](https://img.shields.io/badge/Live%20Demo-Open%20Krikbuzz-0b7a57?style=for-the-badge)](https://krikbuzz-live-b78l.onrender.com/)
+[![CI](https://github.com/Iram4105/krikbuzz-live/actions/workflows/ci.yml/badge.svg)](https://github.com/Iram4105/krikbuzz-live/actions/workflows/ci.yml)
+[![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)](https://www.oracle.com/java/technologies/downloads/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4-6DB33F?logo=springboot)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-19-149eca?logo=react)](https://react.dev/)
+
+</div>
 
 **A real-time cricket match centre** built with Java 21, Spring Boot 3.4, WebSockets, MongoDB, Redis, React and Vite. Fans can follow a live demo match, make over predictions, chat, view a leaderboard and ask match-related questions.
 
